@@ -8,6 +8,14 @@ A lightweight **functional mediator** for .NET — CQRS pattern aligned with [Mo
 
 All handlers return `Result<T>` instead of throwing exceptions. Pipeline behaviors compose cleanly. Works with or without a DI container.
 
+## What's new in v1.2.0
+
+- Adds .NET 10 and .NET 11 targets alongside .NET 8, replacing the .NET 6 target.
+- Fixes dispatch for request handlers, pipeline behaviors and notification handlers that implement their interfaces explicitly.
+- Updates the MonadicSharp dependency to 1.6.0 and aligns DI abstractions with each target.
+
+[GitHub release](https://github.com/Danny4897/MonadicSharp.DI/releases/tag/v1.2.0) · [NuGet](https://www.nuget.org/packages/MonadicSharp.DI/1.2.0)
+
 ## Install
 
 ```bash
@@ -117,9 +125,9 @@ All of them implement `IRequest<TResult>` so they work transparently with `Send`
 
 ## Requirements
 
-- .NET 6+ or .NET 8+
-- [MonadicSharp](https://www.nuget.org/packages/MonadicSharp) ≥ 1.4.0
-- Microsoft.Extensions.DependencyInjection.Abstractions ≥ 8.0 (for DI mode only)
+- Package targets: .NET 8, .NET 10 and .NET 11.
+- [MonadicSharp](https://www.nuget.org/packages/MonadicSharp) ≥ 1.6.0
+- The package selects the Microsoft.Extensions.DependencyInjection.Abstractions version for the target framework; no DI container is required for standalone use.
 
 ## License
 
