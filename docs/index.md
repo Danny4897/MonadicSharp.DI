@@ -51,3 +51,15 @@ features:
     title: Zero overhead
     details: Standalone mode with no DI container required. Single assembly, no reflection at request time, no code generation — just an interface and a dispatcher.
 ---
+
+<div class="vp-doc" style="max-width: 1152px; margin: 0 auto; padding: 0 clamp(24px, 5vw, 64px) 48px;">
+
+## What's new in v1.2.0
+
+- Adds .NET 10 and .NET 11 targets alongside .NET 8, replacing the .NET 6 target.
+- Fixes dispatch for request handlers, pipeline behaviors and notification handlers that implement their interfaces explicitly.
+- Updates the MonadicSharp dependency to 1.6.0 and aligns DI abstractions with each target.
+
+[GitHub release](https://github.com/Danny4897/MonadicSharp.DI/releases/tag/v1.2.0) · [NuGet](https://www.nuget.org/packages/MonadicSharp.DI/1.2.0) · [MonadicSharp Core](https://danny4897.github.io/MonadicSharp/)
+
+</div>

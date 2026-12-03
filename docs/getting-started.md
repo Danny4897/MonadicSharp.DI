@@ -11,7 +11,7 @@ MonadicSharp.DI is a lightweight functional mediator for .NET — CQRS without M
 dotnet add package MonadicSharp.DI
 ```
 
-**Requires**: .NET 6.0+, MonadicSharp.
+**Package targets**: .NET 8, .NET 10 and .NET 11. **Core dependency**: [MonadicSharp](https://www.nuget.org/packages/MonadicSharp/1.6.0) 1.6.0 or later.
 
 ## Register with DI
 
