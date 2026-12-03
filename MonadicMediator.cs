@@ -1,4 +1,3 @@
-using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace MonadicSharp.DI;
@@ -34,18 +33,18 @@ internal sealed class MonadicMediator : IMonadicMediator
         var requestType = request.GetType();
 
         return _provider is not null
-            ? SendViaProvider<TResult>(request, requestType, ct)
+            ? SendViaProvider<TResult>(_provider, request, requestType, ct)
             : SendViaHandlers<TResult>(request, requestType, ct);
     }
 
-    private Task<Result<TResult>> SendViaProvider<TResult>(
-        IRequest<TResult> request, Type requestType, CancellationToken ct)
+    private static Task<Result<TResult>> SendViaProvider<TResult>(
+        IServiceProvider provider, IRequest<TResult> request, Type requestType, CancellationToken ct)
     {
         var handlerType = typeof(IRequestHandler<,>).MakeGenericType(requestType, typeof(TResult));
-        var handler = _provider!.GetRequiredService(handlerType);
+        var handler = provider.GetRequiredService(handlerType);
 
         var behaviorType = typeof(IPipelineBehavior<,>).MakeGenericType(requestType, typeof(TResult));
-        var behaviors = _provider.GetServices(behaviorType).OfType<object>().ToList();
+        var behaviors = provider.GetServices(behaviorType).OfType<object>().ToList();
 
         return BuildAndExecutePipeline<TResult>(request, handler, behaviors, ct);
     }
@@ -91,7 +90,8 @@ internal sealed class MonadicMediator : IMonadicMediator
     private static Task<Result<TResult>> InvokeHandler<TResult>(
         object handler, IRequest<TResult> request, CancellationToken ct)
     {
-        var method = handler.GetType().GetMethod(nameof(IRequestHandler<IRequest<TResult>, TResult>.Handle))
+        var method = typeof(IRequestHandler<,>).MakeGenericType(request.GetType(), typeof(TResult))
+            .GetMethod(nameof(IRequestHandler<IRequest<TResult>, TResult>.Handle))
             ?? throw new InvalidOperationException($"Handle method not found on {handler.GetType().Name}");
         return (Task<Result<TResult>>)method.Invoke(handler, [request, ct])!;
     }
@@ -99,7 +99,8 @@ internal sealed class MonadicMediator : IMonadicMediator
     private static Task<Result<TResult>> InvokeBehavior<TResult>(
         object behavior, IRequest<TResult> request, CancellationToken ct, RequestHandlerDelegate<TResult> next)
     {
-        var method = behavior.GetType().GetMethod(nameof(IPipelineBehavior<IRequest<TResult>, TResult>.Handle))
+        var method = typeof(IPipelineBehavior<,>).MakeGenericType(request.GetType(), typeof(TResult))
+            .GetMethod(nameof(IPipelineBehavior<IRequest<TResult>, TResult>.Handle))
             ?? throw new InvalidOperationException($"Handle method not found on {behavior.GetType().Name}");
         return (Task<Result<TResult>>)method.Invoke(behavior, [request, ct, next])!;
     }
@@ -127,7 +128,8 @@ internal sealed class MonadicMediator : IMonadicMediator
     {
         foreach (var handler in handlers)
         {
-            var method = handler.GetType().GetMethod(nameof(INotificationHandler<INotification>.Handle))
+            var method = typeof(INotificationHandler<>).MakeGenericType(notification.GetType())
+                .GetMethod(nameof(INotificationHandler<INotification>.Handle))
                 ?? throw new InvalidOperationException($"Handle method not found on {handler.GetType().Name}");
             await (Task<Result<Unit>>)method.Invoke(handler, [notification, ct])!;
         }
