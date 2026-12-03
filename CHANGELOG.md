@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.0] - 2026-12-03
+
+- Add .NET 11 alongside .NET 8 and .NET 10.
+- Fix dispatch for explicitly implemented request, notification, and pipeline handlers.
+- Update the MonadicSharp dependency to 1.6.0.
+
 ## [1.1.0] - 2026-02-23
 
 ### Added
